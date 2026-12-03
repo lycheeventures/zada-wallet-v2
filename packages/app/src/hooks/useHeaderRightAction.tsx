@@ -22,11 +22,7 @@ export function useHeaderRightAction({ actions }: UseHeaderRightActionProps) {
         <>
           {actions.map((action, index) =>
             action.renderCondition === false ? null : (
-              <Pressable
-                key={index}
-                onPress={action.onPress}
-                style={{ padding: 6 }}
-              >
+              <Pressable key={index} onPress={action.onPress} style={{ padding: 6 }}>
                 <IconContainer icon={action.icon} />
               </Pressable>
             )

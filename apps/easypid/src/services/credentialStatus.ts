@@ -21,8 +21,8 @@
  */
 import { ClaimFormat } from '@credo-ts/core'
 import { mmkv } from '@easypid/storage/mmkv'
+import { getListFromStatusListJWT } from '@owf/token-status-list'
 import type { CredentialForDisplay } from '@package/agent'
-import { getListFromStatusListJWT } from '@sd-jwt/jwt-status-list'
 import { useEffect, useState } from 'react'
 
 type StatusReference = { uri: string; idx: number }

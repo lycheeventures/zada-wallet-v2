@@ -30,13 +30,13 @@ export * from './mediation'
 export { migrateLegacyParadymWallet } from './migrateLegacyParadymWallet'
 export * from './openid4vc/deferredCredentialRecord'
 export * from './openid4vc/displayMetadata'
-export { getZadaIssuerTrust, type ZadaIssuerTrust } from './openid4vc/zadaTrust'
 export {
   getRefreshCredentialMetadata,
   RefreshCredentialMetadata,
   setRefreshCredentialMetadata,
 } from './openid4vc/refreshMetadata'
 export { registerCredentialsForDcApi } from './openid4vc/registerDcApi'
+export { getZadaIssuerTrust, type ZadaIssuerTrust } from './openid4vc/zadaTrust'
 export * from './providers'
 export * from './storage'
 export * from './utils/trust'
