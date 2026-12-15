@@ -207,7 +207,8 @@ export function FunkeOpenIdPresentationNotificationScreen() {
           agent,
           resolvedRequest: credentialsForRequest,
           selectedCredentials: {},
-          acceptTransactionData: formattedTransactionData?.type === 'qes_authorization',
+          // Signing a document and approving an agent's action both sign over the transaction data
+          acceptTransactionData: !!formattedTransactionData,
         })
 
         onPinComplete?.()
