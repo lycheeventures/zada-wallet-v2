@@ -1,9 +1,9 @@
 {
-  "platforms": ["android", "ios"],
-  "android": {
-    "modules": ["io.zada.passportnfc.PassportNfcModule"]
-  },
-  "ios": {
-    "modules": ["PassportNfcModule"]
-  }
+	"platforms": ["android", "ios"],
+	"android": {
+		"modules": ["io.zada.passportnfc.PassportNfcModule"]
+	},
+	"ios": {
+		"modules": ["PassportNfcModule"]
+	}
 }
