@@ -2,7 +2,7 @@ import { supabase } from '@easypid/services/supabase'
 import type { PassportReadResult } from '../../../modules/passport-nfc'
 import type { MrzData } from './mrz'
 
-// P4 — turn the chip read into a Passport SD-JWT VC via the hub's hovi-issue-passport edge function,
+// P4 — turn the chip read into a Passport SD-JWT VC via the hub's issue-passport edge function,
 // returning the openid-credential-offer:// URI for the wallet to claim on the normal receipt rail.
 
 /** YYMMDD (MRZ) → YYYY-MM-DD. `future`=false (birthdate) prefers a past date across the century pivot. */
@@ -112,14 +112,14 @@ export interface PassportChipData {
 }
 
 /**
- * POST to hovi-issue-passport and return the offer URI (or throw with a message).
+ * POST to issue-passport and return the offer URI (or throw with a message).
  *
  * With `chip`, the hub ignores credentialValues: it verifies the chip files and builds every claim from
  * DG1/DG2 itself, and only then marks the credential chip_authenticated. credentialValues still go
  * along so a hub without that check (interim mode) keeps working.
  */
 async function requestOffer(credentialValues: Record<string, unknown>, chip?: PassportChipData): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('hovi-issue-passport', {
+  const { data, error } = await supabase.functions.invoke('issue-passport', {
     body: chip ? { credentialValues, chip } : { credentialValues },
   })
   if (error) throw new Error(error.message ?? 'Issuance request failed')
