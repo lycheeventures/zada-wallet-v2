@@ -1,5 +1,5 @@
-import { Jwt } from '@credo-ts/core'
 import type { MdocRecord, SdJwtVcRecord, W3cCredentialRecord, W3cV2CredentialRecord } from '@credo-ts/core'
+import { Jwt } from '@credo-ts/core'
 
 type CredentialRecord = W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord
 

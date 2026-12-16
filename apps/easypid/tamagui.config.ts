@@ -46,7 +46,7 @@ const tokens = createTokens({
     'feature-400': '#CA79FF',
     'feature-500': '#A000F8',
     'feature-600': '#8600D1',
-    'feature-700': '#7E00CC', 
+    'feature-700': '#7E00CC',
   },
 })
 

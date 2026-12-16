@@ -1,20 +1,14 @@
-import { Platform, PermissionsAndroid } from 'react-native'
 import { cborDecode, cborEncode, DataItem, DeviceRequest } from '@animo-id/mdoc'
-import {
-  CredentialMultiInstanceUseMode,
-  type Mdoc,
-  MdocService,
-  useInstanceFromCredentialRecord,
-} from '@credo-ts/core'
+import { CredentialMultiInstanceUseMode, type Mdoc, MdocService, useInstanceFromCredentialRecord } from '@credo-ts/core'
 import type { AppAgent } from '@easypid/agent'
 import type { FormattedSubmission, MdocRecord } from '@package/agent'
+import { PermissionsAndroid, Platform } from 'react-native'
 
 // ✅ SAFE import (Android only)
 let mdocDataTransfer: any
 
 if (Platform.OS === 'android') {
-  mdocDataTransfer =
-    require('@animo-id/expo-mdoc-data-transfer').mdocDataTransfer
+  mdocDataTransfer = require('@animo-id/expo-mdoc-data-transfer').mdocDataTransfer
 }
 
 type ShareDeviceResponseOptions = {
@@ -45,14 +39,10 @@ export const checkMdocPermissions = async () => {
   if (Platform.OS !== 'android') return true
 
   if (Platform.Version >= 31) {
-    return await PermissionsAndroid.check(
-      PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN
-    )
+    return await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN)
   }
 
-  return await PermissionsAndroid.check(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
-  )
+  return await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION)
 }
 
 export const getMdocQrCode = async () => {
@@ -75,13 +65,10 @@ export const waitForDeviceRequest = async () => {
   }
 
   const mdt = mdocDataTransfer.instance()
-  const { deviceRequest, sessionTranscript } =
-    await mdt.waitForDeviceRequest()
+  const { deviceRequest, sessionTranscript } = await mdt.waitForDeviceRequest()
 
   const encodedSessionTranscript =
-    Platform.OS === 'android'
-      ? cborEncode(DataItem.fromData(cborDecode(sessionTranscript)))
-      : sessionTranscript
+    Platform.OS === 'android' ? cborEncode(DataItem.fromData(cborDecode(sessionTranscript))) : sessionTranscript
 
   return { deviceRequest, sessionTranscript: encodedSessionTranscript }
 }
@@ -89,9 +76,7 @@ export const waitForDeviceRequest = async () => {
 /**
  * Send a device response
  */
-export const shareDeviceResponse = async (
-  options: ShareDeviceResponseOptions
-) => {
+export const shareDeviceResponse = async (options: ShareDeviceResponseOptions) => {
   if (!mdocDataTransfer) {
     throw new Error('Mdoc not supported on this platform')
   }
@@ -99,52 +84,39 @@ export const shareDeviceResponse = async (
   const mdocs = await Promise.all(
     options.submission.entries.map(async (e) => {
       if (!e.isSatisfied) {
-        throw new Error(
-          `Requirement for doctype ${e.inputDescriptorId} not satisfied`
-        )
+        throw new Error(`Requirement for doctype ${e.inputDescriptorId} not satisfied`)
       }
 
-      const credentialRecord =
-        e.credentials[0].credential.record as MdocRecord
+      const credentialRecord = e.credentials[0].credential.record as MdocRecord
 
-      const { credentialInstance } =
-        await useInstanceFromCredentialRecord({
-          credentialRecord,
-          agentContext: options.agent.context,
-          useMode: CredentialMultiInstanceUseMode.NewOrFirst,
-        })
+      const { credentialInstance } = await useInstanceFromCredentialRecord({
+        credentialRecord,
+        agentContext: options.agent.context,
+        useMode: CredentialMultiInstanceUseMode.NewOrFirst,
+      })
 
       return credentialInstance
     })
   )
 
-  const mdocService =
-    options.agent.dependencyManager.resolve(MdocService)
+  const mdocService = options.agent.dependencyManager.resolve(MdocService)
 
-  const deviceResponse =
-    await mdocService.createDeviceResponse(
-      options.agent.context,
-      {
-        documentRequests: DeviceRequest.parse(
-          options.deviceRequest
-        ).docRequests.map((d) => ({
-          docType: d.itemsRequest.data.docType,
-          nameSpaces: Object.fromEntries(
-            Array.from(
-              d.itemsRequest.data.nameSpaces.entries()
-            ).map(([namespace, entry]) => [
-              namespace,
-              Object.fromEntries(Array.from(entry.entries())),
-            ])
-          ),
-        })),
-        mdocs: mdocs as [Mdoc, ...Mdoc[]],
-        sessionTranscriptOptions: {
-          type: 'sesionTranscriptBytes',
-          sessionTranscriptBytes: options.sessionTranscript,
-        },
-      }
-    )
+  const deviceResponse = await mdocService.createDeviceResponse(options.agent.context, {
+    documentRequests: DeviceRequest.parse(options.deviceRequest).docRequests.map((d) => ({
+      docType: d.itemsRequest.data.docType,
+      nameSpaces: Object.fromEntries(
+        Array.from(d.itemsRequest.data.nameSpaces.entries()).map(([namespace, entry]) => [
+          namespace,
+          Object.fromEntries(Array.from(entry.entries())),
+        ])
+      ),
+    })),
+    mdocs: mdocs as [Mdoc, ...Mdoc[]],
+    sessionTranscriptOptions: {
+      type: 'sessionTranscriptBytes',
+      sessionTranscriptBytes: options.sessionTranscript,
+    },
+  })
 
   const mdt = mdocDataTransfer.instance()
   await mdt.sendDeviceResponse(deviceResponse)

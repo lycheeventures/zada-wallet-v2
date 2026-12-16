@@ -71,7 +71,9 @@ export function ColdCredentialSheet({ isOpen, setIsOpen, credential }: ColdCrede
             <Paragraph ta="center" color="$grey-600">
               {error}
             </Paragraph>
-            <Button.Text onPress={() => load(true)}>{t({ id: 'credentials.cold.retry', message: 'Try again' })}</Button.Text>
+            <Button.Text onPress={() => load(true)}>
+              {t({ id: 'credentials.cold.retry', message: 'Try again' })}
+            </Button.Text>
           </YStack>
         ) : (
           <>
@@ -94,7 +96,9 @@ export function ColdCredentialSheet({ isOpen, setIsOpen, credential }: ColdCrede
             )}
 
             <YStack w="100%" gap="$2">
-              <Button.Solid onPress={sharePdf}>{t({ id: 'credentials.cold.sharePdf', message: 'Share PDF' })}</Button.Solid>
+              <Button.Solid onPress={sharePdf}>
+                {t({ id: 'credentials.cold.sharePdf', message: 'Share PDF' })}
+              </Button.Solid>
               <Button.Text onPress={() => load(true)}>
                 {t({ id: 'credentials.cold.regenerate', message: 'Regenerate' })}
               </Button.Text>
