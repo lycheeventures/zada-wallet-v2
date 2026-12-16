@@ -32,7 +32,7 @@ import java.security.Security
 // hashes in EF.SOD. It is a read-quality check, not proof. The raw EF.SOD, DG1 and DG2 bytes are
 // returned (base64) so the hub can do the real check: the SOD's CMS signature, the Document Signer
 // certificate chained to a CSCA in its trust list, and every claim derived from DG1/DG2 itself
-// (hub hovi-issue-passport). Only the hub decides `chip_authenticated`.
+// (hub issue-passport). Only the hub decides `chip_authenticated`.
 class PassportNfcModule : Module() {
   private var pendingPromise: Promise? = null
   private var request: Triple<String, String, String>? = null
