@@ -101,7 +101,8 @@ export async function getColdCredential(
     await FileSystem.makeDirectoryAsync(COLD_DIR, { intermediates: true }).catch(() => {})
     await FileSystem.deleteAsync(dest, { idempotent: true }).catch(() => {})
     await FileSystem.moveAsync({ from: pdfUri, to: dest })
-    if (body.zada) await FileSystem.writeAsStringAsync(metaFor(credential), JSON.stringify({ zada: body.zada })).catch(() => {})
+    if (body.zada)
+      await FileSystem.writeAsStringAsync(metaFor(credential), JSON.stringify({ zada: body.zada })).catch(() => {})
     return { path: dest, created: true, zada: body.zada }
   } catch (error) {
     console.log('Cold credential error:', error)
