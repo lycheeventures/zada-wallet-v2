@@ -1,10 +1,11 @@
 import type { OverAskingResponse } from '@easypid/use-cases/OverAskingApi'
-import type {
-  DisplayImage,
-  FormattedSubmission,
-  FormattedTransactionData,
-  TrustedEntity,
-  TrustMechanism,
+import {
+  type DisplayImage,
+  type FormattedSubmission,
+  type FormattedTransactionData,
+  isAgentApprovalTransaction,
+  type TrustedEntity,
+  type TrustMechanism,
 } from '@package/agent'
 import { type SlideStep, SlideWizard } from '@package/app'
 import { InteractionErrorSlide } from '../receive/slides/InteractionErrorSlide'
@@ -112,6 +113,8 @@ export function FunkePresentationNotificationScreen({
               : [
                   // Plain presentation: one screen holds the party + trust facts, the purpose and
                   // the requested cards, so the decision is a single screen and a single tap.
+                  // An approval request (an AI agent's action, or adding this wallet as a way to
+                  // approve) uses the same screen with the lines to approve on top.
                   {
                     step: 'share-credentials',
                     progress: 66,
@@ -125,6 +128,7 @@ export function FunkePresentationNotificationScreen({
                         trustedEntities={trustedEntities}
                         trustMechanism={trustMechanism}
                         submission={submission}
+                        approval={isAgentApprovalTransaction(transaction) ? transaction : undefined}
                         overAskingResponse={overAskingResponse}
                         isAccepting={isAccepting}
                         onAccept={usePin && !useBiometricsInsteadOfPin ? undefined : onAccept}

@@ -1,6 +1,12 @@
 import type { OverAskingResponse } from '@easypid/use-cases/OverAskingApi'
 import { Trans, useLingui } from '@lingui/react/macro'
-import type { DisplayImage, FormattedSubmission, TrustedEntity, TrustMechanism } from '@package/agent'
+import type {
+  AgentApprovalTransactionData,
+  DisplayImage,
+  FormattedSubmission,
+  TrustedEntity,
+  TrustMechanism,
+} from '@package/agent'
 import { DualResponseButtons, useScrollViewPosition, useWizard } from '@package/app'
 import { commonMessages } from '@package/translations'
 import { Button, Circle, Heading, HeroIcons, Image, Paragraph, ScrollView, Stack, XStack, YStack } from '@package/ui'
@@ -17,6 +23,12 @@ interface ReviewAndShareSlideProps {
   trustedEntities?: Array<TrustedEntity>
   trustMechanism?: TrustMechanism
   submission: FormattedSubmission
+  /**
+   * Set when the request asks the holder to approve something (an AI agent's action, or adding
+   * this wallet as a way to approve). The lines are shown on top and the button says Approve; the
+   * wallet signs over them together with the card.
+   */
+  approval?: AgentApprovalTransactionData
   overAskingResponse?: OverAskingResponse
   isAccepting: boolean
   /**
@@ -41,6 +53,7 @@ export const ReviewAndShareSlide = ({
   trustedEntities,
   trustMechanism,
   submission,
+  approval,
   overAskingResponse,
   isAccepting,
   onAccept,
@@ -78,6 +91,12 @@ export const ReviewAndShareSlide = ({
     comment: 'Button label to accept and share credentials',
   })
 
+  const approveLabel = t({
+    id: 'agentApproval.approve',
+    message: 'Approve',
+    comment: 'Button label to approve an action an AI agent asked for',
+  })
+
   return (
     <YStack fg={1} jc="space-between">
       <YStack gap="$4" fg={1}>
@@ -100,7 +119,23 @@ export const ReviewAndShareSlide = ({
           </Circle>
           <YStack f={1} gap="$1">
             <Heading heading="h2" numberOfLines={2} fontSize={22} lineHeight="$5">
-              {verifierName ? (
+              {approval ? (
+                approval.type === 'zada.io/wallet-enrol' ? (
+                  <Trans
+                    id="agentApproval.enrolHeading"
+                    comment="Heading when the user is asked to add this wallet as a way to approve what their AI agents do"
+                  >
+                    Use this wallet to approve?
+                  </Trans>
+                ) : (
+                  <Trans
+                    id="agentApproval.heading"
+                    comment="Heading when the user is asked to approve an action an AI agent wants to take"
+                  >
+                    Approve this request?
+                  </Trans>
+                )
+              ) : verifierName ? (
                 <Trans id="reviewAndShare.heading" comment="Heading of the single-screen share flow">
                   Share with {verifierName}?
                 </Trans>
@@ -109,9 +144,21 @@ export const ReviewAndShareSlide = ({
               )}
             </Heading>
             <Paragraph variant="sub">
-              <Trans id="reviewAndShare.subtitle" comment="Subtitle under the heading of the single-screen share flow">
-                Check who is asking, why, and what will be shared.
-              </Trans>
+              {approval ? (
+                <Trans
+                  id="agentApproval.subtitle"
+                  comment="Subtitle under the heading when the user is asked to approve an AI agent's action"
+                >
+                  Check who is asking and what you are approving.
+                </Trans>
+              ) : (
+                <Trans
+                  id="reviewAndShare.subtitle"
+                  comment="Subtitle under the heading of the single-screen share flow"
+                >
+                  Check who is asking, why, and what will be shared.
+                </Trans>
+              )}
             </Paragraph>
           </YStack>
         </XStack>
@@ -136,6 +183,34 @@ export const ReviewAndShareSlide = ({
             maxHeight={scrollViewHeight}
             bg="$white"
           >
+            {approval && (
+              <YStack gap="$2" testID="agent-approval-lines">
+                <Heading heading="sub2">
+                  <Trans
+                    id="agentApproval.linesHeading"
+                    comment="Heading above the lines that say what the user is approving"
+                  >
+                    What you are approving
+                  </Trans>
+                </Heading>
+                <YStack br="$6" bg="$grey-50" bw={1} borderColor="$grey-200" gap="$2" p="$4">
+                  {approval.lines.map((line, index) => (
+                    <Paragraph key={index} fontWeight={index === 0 ? '$semiBold' : '$regular'} color="$grey-900">
+                      {line}
+                    </Paragraph>
+                  ))}
+                </YStack>
+                <Paragraph variant="sub">
+                  <Trans
+                    id="agentApproval.signNote"
+                    comment="Explains that approving signs the shown lines with the card listed below"
+                  >
+                    Approving signs these lines with the card below. Nothing else from the card is shared unless it is
+                    listed.
+                  </Trans>
+                </Paragraph>
+              </YStack>
+            )}
             <PartyTrustSection
               entityId={entityId}
               name={verifierName}
@@ -143,13 +218,15 @@ export const ReviewAndShareSlide = ({
               trustedEntities={trustedEntities}
               trustMechanism={trustMechanism}
             />
-            <RequestPurposeSection
-              purpose={submission.purpose ?? fallbackPurpose}
-              overAskingResponse={
-                submission.areAllSatisfied ? overAskingResponse : { validRequest: 'could_not_determine', reason: '' }
-              }
-              logo={logo}
-            />
+            {!approval && (
+              <RequestPurposeSection
+                purpose={submission.purpose ?? fallbackPurpose}
+                overAskingResponse={
+                  submission.areAllSatisfied ? overAskingResponse : { validRequest: 'could_not_determine', reason: '' }
+                }
+                logo={logo}
+              />
+            )}
             <RequestedAttributesSection submission={submission} />
             <Spacer />
           </ScrollView>
@@ -160,7 +237,7 @@ export const ReviewAndShareSlide = ({
         {submission.areAllSatisfied ? (
           <DualResponseButtons
             align="horizontal"
-            acceptText={shareLabel}
+            acceptText={approval ? approveLabel : shareLabel}
             declineText={t(commonMessages.stop)}
             onAccept={handleAccept}
             onDecline={onCancel}

@@ -5,6 +5,7 @@ import {
   formatAllAttributes,
   formatAttributesWithRecordMetadata,
   type IssuanceActivity,
+  isAgentApprovalTransaction,
   type PresentationActivity,
   type SignedActivity,
   useActivities,
@@ -239,7 +240,33 @@ export function SharedActivityDetailSection({ activity }: { activity: Presentati
         logo={activity.entity.logo}
         overAskingResponse={{ validRequest: 'could_not_determine', reason: '' }}
       />
-      {activity && activity.type === 'signed' && (
+      {activity && activity.type === 'signed' && isAgentApprovalTransaction(activity.transaction) && (
+        <YStack gap="$2" testID="agent-approval-activity">
+          <Heading heading="sub2">
+            {activity.status === 'success' ? (
+              <Trans
+                id="agentApproval.activityApproved"
+                comment="Heading in the activity detail for an approved request"
+              >
+                You approved
+              </Trans>
+            ) : (
+              <Trans
+                id="agentApproval.activityNotApproved"
+                comment="Heading in the activity detail for an approval request that was not approved"
+              >
+                Not approved
+              </Trans>
+            )}
+          </Heading>
+          <YStack br="$6" bg="$grey-50" bw={1} borderColor="$grey-200" gap="$2" p="$4">
+            {activity.transaction.lines.map((line, index) => (
+              <Paragraph key={index}>{line}</Paragraph>
+            ))}
+          </YStack>
+        </YStack>
+      )}
+      {activity && activity.type === 'signed' && activity.transaction?.type === 'qes_authorization' && (
         <YStack gap="$4">
           <YStack gap="$2">
             <Heading heading="sub2">
