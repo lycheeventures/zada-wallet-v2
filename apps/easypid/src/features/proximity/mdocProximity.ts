@@ -113,7 +113,7 @@ export const shareDeviceResponse = async (options: ShareDeviceResponseOptions) =
     })),
     mdocs: mdocs as [Mdoc, ...Mdoc[]],
     sessionTranscriptOptions: {
-      type: 'sesionTranscriptBytes',
+      type: 'sessionTranscriptBytes',
       sessionTranscriptBytes: options.sessionTranscript,
     },
   })
